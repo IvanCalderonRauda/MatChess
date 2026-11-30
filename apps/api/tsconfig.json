@@ -1,7 +1,16 @@
 {
   "extends": "../../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ],
   "compilerOptions": {
-    "outDir": "../../dist/apps/api"
-  },
-  "include": ["src/**/*.ts"]
+    "esModuleInterop": true
+  }
 }
