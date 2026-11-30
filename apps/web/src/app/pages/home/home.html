@@ -1,0 +1,130 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Ir al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <span>♞</span>
+      </span>
+      <span class="brand-name">MatChess</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="active" routerLink="/">Torneos</a>
+      <a routerLink="/jugadores">Jugadores</a>
+      <a routerLink="/equipos">Equipos</a>
+    </nav>
+
+    <button class="icon-button menu-button" type="button" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Calendario internacional</p>
+      <h1>Encuentra tu próximo torneo</h1>
+    </div>
+
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        [(ngModel)]="search"
+        placeholder="Buscar torneo, ciudad o país"
+        aria-label="Buscar torneo"
+      />
+    </label>
+  </section>
+
+  <section class="filters" aria-label="Filtros de torneos">
+    <label>
+      Estado
+      <select [(ngModel)]="selectedStatus">
+        <option>Todos</option>
+        <option>Inscripciones abiertas</option>
+        <option>En curso</option>
+        <option>Finalizado</option>
+      </select>
+    </label>
+
+    <label>
+      Categoría
+      <select [(ngModel)]="selectedCategory">
+        <option>Todas</option>
+        <option>Open</option>
+        <option>Femenino</option>
+        <option>Juvenil</option>
+      </select>
+    </label>
+
+    <p class="results-count">
+      <strong>{{ filteredTournaments.length }}</strong>
+      {{ filteredTournaments.length === 1 ? 'torneo' : 'torneos' }}
+    </p>
+  </section>
+
+  <section class="tournament-list" aria-label="Torneos disponibles">
+    <article class="tournament-card" *ngFor="let tournament of filteredTournaments">
+      <div class="date-column">
+        <span class="date-day">{{ tournament.dateDay }}</span>
+        <span class="date-month">{{ tournament.dateRange }}</span>
+      </div>
+
+      <div class="tournament-main">
+        <div class="title-row">
+          <h2>{{ tournament.name }}</h2>
+          <span class="category">{{ tournament.category }}</span>
+        </div>
+        <p class="location">
+          <span class="flag">{{ tournament.countryCode }}</span>
+          {{ tournament.location }}, {{ tournament.country }}
+        </p>
+      </div>
+
+      <dl class="tournament-info">
+        <div>
+          <dt>Jugadores</dt>
+          <dd>{{ tournament.players }}</dd>
+        </div>
+        <div>
+          <dt>Rondas</dt>
+          <dd>{{ tournament.rounds }}</dd>
+        </div>
+      </dl>
+
+      <div class="card-actions">
+        <span
+          class="status"
+          [class.live]="tournament.status === 'En curso'"
+          [class.finished]="tournament.status === 'Finalizado'"
+        >
+          {{ tournament.status }}
+        </span>
+
+        <div class="action-row">
+          <button
+            class="favorite"
+            type="button"
+            [class.selected]="tournament.favorite"
+            [attr.aria-label]="tournament.favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+            [attr.aria-pressed]="tournament.favorite"
+            (click)="toggleFavorite(tournament)"
+          >
+            {{ tournament.favorite ? '★' : '☆' }}
+          </button>
+          <button class="open-button" type="button">
+            Ver torneo
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <div class="empty-state" *ngIf="filteredTournaments.length === 0">
+      <span aria-hidden="true">♟</span>
+      <h2>No encontramos torneos</h2>
+      <p>Prueba con otro nombre, ciudad o filtro.</p>
+    </div>
+  </section>
+</main>
