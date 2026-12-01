@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@nx/eslint": "^24.0.6",
+    "@nx/eslint-plugin": "^24.0.6",
     "@nx/jest": "^24.0.6",
     "@nx/js": "24.0.6",
     "@nx/webpack": "^24.0.6",
