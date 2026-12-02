@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatChess — Pareos y Gestión Moderna de Torneos de Ajedrez</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ivory: {
+                            50: '#FDFCFB',
+                            100: '#F8F7F4',
+                            200: '#EFECE6',
+                            300: '#E2DDD3',
+                        },
+                        obsidian: {
+                            800: '#161B26',
+                            900: '#0F131C',
+                            950: '#090C12',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar for clean SaaS look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+
+        /* Subtle chess board pattern background */
+        .chess-grid-bg {
+            background-image:
+                linear-gradient(45deg, rgba(16, 185, 129, 0.03) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(16, 185, 129, 0.03) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(16, 185, 129, 0.03) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(16, 185, 129, 0.03) 75%);
+            background-size: 48px 48px;
+            background-position: 0 0, 0 24px, 24px -24px, -24px 0px;
+        }
+    </style>
+</head>
+<body class="bg-ivory-50 text-slate-800 dark:bg-obsidian-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-ivory-50/85 dark:bg-obsidian-950/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform">
+                        <!-- Custom MatChess King & Checkered Crown SVG -->
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v3" />
+                            <path d="M10.5 3.5h3" />
+                            <path d="M5 18h14" />
+                            <path d="M6 21h12" />
+                            <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" fill="currentColor" fill-opacity="0.2" />
+                            <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" />
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">Mat<span class="text-emerald-600 dark:text-emerald-400">Chess</span></span>
+                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">FIDE Engine</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#torneos" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Explorar Torneos</a>
+                    <button onclick="openCreateModal()" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Crear Torneo</button>
+                    <a href="#caracteristicas" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Cómo Funciona</a>
+                    <a href="#arbitros" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1">
+                        Árbitros
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    </a>
+                </nav>
+
+                <!-- Quick Search Input (Desktop) -->
+                <div class="hidden md:flex items-center relative flex-1 max-w-xs">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
+                    <input
+                        type="text"
+                        id="navQuickSearch"
+                        placeholder="Buscar jugador, FIDE ID o torneo..."
+                        class="w-full pl-9 pr-12 py-1.5 text-sm rounded-lg bg-slate-100/80 dark:bg-obsidian-800/90 border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all placeholder:text-slate-400"
+                    >
+                    <kbd class="hidden xl:inline-block absolute right-2.5 text-[10px] font-mono text-slate-400 bg-white dark:bg-obsidian-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">/</kbd>
+                </div>
+
+                <!-- Right Actions: Theme Toggle & Auth/CTA -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Theme Switcher -->
+                    <button
+                        id="themeToggleBtn"
+                        aria-label="Alternar tema claro u oscuro"
+                        class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-obsidian-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all"
+                        title="Cambiar tema"
+                    >
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                    </button>
+
+                    <button onclick="showToast('Modal de inicio de sesión para árbitros y clubes')" class="hidden sm:inline-flex px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                        Iniciar Sesión
+                    </button>
+
+                    <button onclick="openCreateModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-obsidian-950 shadow-sm shadow-emerald-600/20 transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Organizar Torneo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative overflow-hidden chess-grid-bg pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-200/70 dark:border-slate-800/70">
+        <!-- Ambient Glow -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-emerald-500/10 dark:bg-emerald-500/5 blur-3xl rounded-full pointer-events-none -z-10"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+                <!-- Left Column: Copy & CTAs -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        Motor de Pareos Suizos Homologado • Cero anuncios
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                        Pareos de ajedrez <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-300">sin fricción</span>, listos en segundos.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Olvídate de las interfaces de los años 90. Gestiona torneos <strong>Suizos, Round Robin y Arena</strong> con actualización de resultados en tiempo real, desempates automáticos y enlaces móviles instantáneos para cada jugador.
+                    </p>
+
+                    <!-- Primary & Secondary CTAs -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                        <button onclick="openCreateModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-obsidian-950 shadow-lg shadow-slate-900/10 dark:shadow-emerald-500/20 transition-all hover:-translate-y-0.5">
+                            <i data-lucide="trophy" class="w-5 h-5"></i>
+                            Crear Nuevo Torneo
+                        </button>
+
+                        <button onclick="openTournamentModal('open-madrid')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-base font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-obsidian-800 hover:bg-slate-50 dark:hover:bg-obsidian-800/80 border border-slate-200 dark:border-slate-700 shadow-sm transition-all">
+                            <i data-lucide="play-circle" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                            Ver Demo en Vivo
+                        </button>
+                    </div>
+
+                    <!-- Trust Metrics -->
+                    <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                            <span>Sistema JaVaFo / Dutch</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                            <span>Importación FIDE / FEDA</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                            <span>100% Responsive</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Live Pairing Widget -->
+                <div class="lg:col-span-6">
+                    <div class="rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-slate-900/5 dark:shadow-black/40 overflow-hidden">
+
+                        <!-- Widget Header -->
+                        <div class="px-4 sm:px-5 py-3.5 bg-slate-50/90 dark:bg-obsidian-800/80 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-none">VII Open Internacional Ciudad de Madrid</h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Ritmo: 90' + 30" • Vista previa interactiva</p>
+                                </div>
+                            </div>
+
+                            <!-- Round Selector Pills -->
+                            <div class="flex items-center gap-1 bg-slate-200/70 dark:bg-obsidian-950 p-1 rounded-lg" id="heroRoundTabs">
+                                <button onclick="setHeroRound(1)" data-round="1" class="hero-round-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">R1</button>
+                                <button onclick="setHeroRound(2)" data-round="2" class="hero-round-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-600 dark:text-slate-400">R2</button>
+                                <button onclick="setHeroRound(3)" data-round="3" class="hero-round-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-white dark:bg-obsidian-800 text-emerald-600 dark:text-emerald-400 shadow-sm">R3 (En juego)</button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Helper Banner -->
+                        <div class="px-4 py-2 bg-emerald-500/5 dark:bg-emerald-500/10 border-b border-emerald-500/10 flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-300">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+                                Haz clic en el resultado de cualquier mesa para simular el marcador
+                            </span>
+                            <button onclick="resetHeroSimulation()" class="underline hover:no-underline font-medium">Reiniciar</button>
+                        </div>
+
+                        <!-- Pairings Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/80">
+                                        <th class="py-2.5 pl-4 pr-2 w-12 text-center">Mesa</th>
+                                        <th class="py-2.5 px-2">Blancas</th>
+                                        <th class="py-2.5 px-2 text-center w-24">Resultado</th>
+                                        <th class="py-2.5 pl-2 pr-4 text-right">Negras</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="heroPairingsBody" class="divide-y divide-slate-100 dark:divide-slate-800/60 text-sm">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Widget Footer -->
+                        <div class="px-4 py-3 bg-slate-50/70 dark:bg-obsidian-800/40 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-mono" id="heroStatsLabel">148 jugadores • Ronda 3 de 9</span>
+                            <button onclick="openTournamentModal('open-madrid')" class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                Ver clasificación completa
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SEARCH & ACTIVE TOURNAMENTS ==================== -->
+    <section id="torneos" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    Torneos Activos y Recientes
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
+                    Consulta pareos en directo, tableros DGT y clasificaciones oficiales sin recargar la página.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="tournamentCountLabel">Mostrando 6 torneos</span>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 shadow-sm mb-8 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+                <!-- Search Input -->
+                <div class="lg:col-span-5 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input
+                        type="text"
+                        id="tournamentSearchInput"
+                        placeholder="Buscar por torneo, ciudad, árbitro o jugador..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all"
+                    >
+                </div>
+
+                <!-- Time Control Filter Pills -->
+                <div class="lg:col-span-4 flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-medium text-slate-400 mr-1">Ritmo:</span>
+                    <button onclick="setFilter('pace', 'all')" data-pace="all" class="pace-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 transition-all">Todos</button>
+                    <button onclick="setFilter('pace', 'Clásico')" data-pace="Clásico" class="pace-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Clásico</button>
+                    <button onclick="setFilter('pace', 'Rápido')" data-pace="Rápido" class="pace-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Rápido</button>
+                    <button onclick="setFilter('pace', 'Blitz')" data-pace="Blitz" class="pace-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Blitz</button>
+                </div>
+
+                <!-- Status Filter Pills -->
+                <div class="lg:col-span-3 flex flex-wrap items-center lg:justify-end gap-1.5">
+                    <button onclick="setFilter('status', 'all')" data-status="all" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-all">Todos</button>
+                    <button onclick="setFilter('status', 'En curso')" data-status="En curso" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-all">En curso</button>
+                    <button onclick="setFilter('status', 'Próximo')" data-status="Próximo" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-all">Próximos</button>
+                    <button onclick="setFilter('status', 'Finalizado')" data-status="Finalizado" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-all">Finalizados</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Tournaments Grid -->
+        <div id="tournamentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="emptyTournamentsState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+            <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-obsidian-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white">No se encontraron torneos</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Prueba ajustando los filtros de ritmo o limpiando el término de búsqueda.</p>
+            <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition-colors">
+                Limpiar filtros
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== VALUE PROPOSITION (BENTO GRID) ==================== -->
+    <section id="caracteristicas" class="py-16 sm:py-24 bg-ivory-100/70 dark:bg-obsidian-900/50 border-y border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-mono uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold">Diseñado para Árbitros y Jugadores</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mt-2">
+                    Todo lo que Chess-Results debió ser
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-3 text-sm sm:text-base">
+                    Potencia matemática para el árbitro principal y claridad absoluta en el teléfono móvil de cada participante.
+                </p>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
+
+                <!-- Card 1: 1-Click Official Swiss Pairings (Span 4) -->
+                <div class="md:col-span-4 p-6 sm:p-8 rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+                    <div class="max-w-lg relative z-10">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5">
+                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Pareos Suizos Oficiales en 1 Clic</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Algoritmo basado en reglas FIDE (Sistema Holandés / JaVaFo) con gestión inteligente de byes, flotantes, alternancia estricta de colores y prevención de encuentros repetidos.
+                        </p>
+                    </div>
+
+                    <!-- Mini Visual UI Mockup -->
+                    <div class="mt-6 p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-semibold">Ronda 5 Generada</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">0.14s • 0 conflictos de color</span>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i> Homologado FIDE
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: QR & Instant Mobile Link (Span 2) -->
+                <div class="md:col-span-2 p-6 sm:p-8 rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5">
+                            <i data-lucide="qr-code" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Tablas en Vivo por QR</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Olvídate de imprimir hojas y pegarlas en la pared. Cada torneo genera un código QR dinámico para que los jugadores vean su mesa y color al instante.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>matchess.app/t/mad26</span>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Live Sync</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: FIDE / PGN / Excel Export (Span 3) -->
+                <div class="md:col-span-3 p-6 sm:p-8 rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-5">
+                            <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white">Exportación FIDE, TRF, PGN y CSV</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Genera el archivo oficial de informe para evaluación de ELO FIDE/Nacional con un botón, además de plantillas PGN listas para retransmisión de tableros electrónicos.
+                        </p>
+                    </div>
+                    <div class="mt-6 flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-xs font-mono font-medium text-slate-600 dark:text-slate-300">.TRF (FIDE)</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-xs font-mono font-medium text-slate-600 dark:text-slate-300">.PGN</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-xs font-mono font-medium text-slate-600 dark:text-slate-300">.XLSX</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-obsidian-800 text-xs font-mono font-medium text-slate-600 dark:text-slate-300">PDF Oficial</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Zero Ads & Modern UX (Span 3) -->
+                <div id="arbitros" class="md:col-span-3 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 to-obsidian-950 text-white border border-slate-800 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-5">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Sin publicidad invasiva ni tablas ilegibles</h3>
+                        <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                            Interfaz limpia, tipografía monoespaciada para números y ELO, y modo oscuro nativo para salas de juego con poca luz. Tus jugadores disfrutarán consultando sus resultados.
+                        </p>
+                    </div>
+                    <div class="mt-6 flex items-center gap-4 text-xs text-emerald-400 font-medium">
+                        <span class="flex items-center gap-1.5"><i data-lucide="zap" class="w-4 h-4"></i> Carga en &lt;100ms</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="smartphone" class="w-4 h-4"></i> Mobile-First</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-ivory-50 dark:bg-obsidian-950 border-t border-slate-200/80 dark:border-slate-800/80 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200/70 dark:border-slate-800/70">
+                <div class="md:col-span-2 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shadow-emerald-500/20">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2v3" />
+                                <path d="M10.5 3.5h3" />
+                                <path d="M5 18h14" />
+                                <path d="M6 21h12" />
+                                <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" fill="currentColor" fill-opacity="0.2" />
+                                <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" />
+                            </svg>
+                        </div>
+                        <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Mat<span class="text-emerald-600 dark:text-emerald-400">Chess</span></span>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+                        La plataforma de nueva generación para la gestión, pareo y publicación en tiempo real de torneos de ajedrez presenciales y escolares.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-mono uppercase tracking-wider font-semibold text-slate-900 dark:text-white mb-3">Plataforma</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><a href="#torneos" class="hover:text-emerald-600 dark:hover:text-emerald-400">Explorar Torneos</a></li>
+                        <li><button onclick="openCreateModal()" class="hover:text-emerald-600 dark:hover:text-emerald-400">Crear Torneo</button></li>
+                        <li><a href="#caracteristicas" class="hover:text-emerald-600 dark:hover:text-emerald-400">Motor de Pareos FIDE</a></li>
+                        <li><a href="#arbitros" class="hover:text-emerald-600 dark:hover:text-emerald-400">Guía para Árbitros</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-mono uppercase tracking-wider font-semibold text-slate-900 dark:text-white mb-3">Recursos</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Reglamento FIDE (C.04)</a></li>
+                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Sistemas de Desempate</a></li>
+                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Integración DGT Live</a></li>
+                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Estado del Servicio</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+                <p>© 2026 MatChess Platform. Diseñado con pasión por el ajedrez.</p>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="hover:text-slate-800 dark:hover:text-slate-200">Privacidad</a>
+                    <a href="#" class="hover:text-slate-800 dark:hover:text-slate-200">Términos</a>
+                    <a href="#" class="hover:text-slate-800 dark:hover:text-slate-200">API Pública</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: TOURNAMENT DETAILS (PAIRINGS & STANDINGS) ==================== -->
+    <div id="tournamentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-obsidian-900 w-full max-w-4xl max-h-[90vh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-50 dark:bg-obsidian-800/90 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="modalStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">En curso</span>
+                        <span id="modalMetaInfo" class="text-xs font-mono text-slate-500 dark:text-slate-400">Madrid • Clásico 90'+30"</span>
+                    </div>
+                    <h3 id="modalTitle" class="text-xl font-bold text-slate-900 dark:text-white">Nombre del Torneo</h3>
+                </div>
+                <button onclick="closeTournamentModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-obsidian-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Navigation Tabs -->
+            <div class="px-6 pt-3 bg-white dark:bg-obsidian-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-6">
+                    <button onclick="switchModalTab('pairings')" id="tabPairingsBtn" class="pb-3 text-sm font-semibold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 transition-colors">
+                        Pareos y Resultados
+                    </button>
+                    <button onclick="switchModalTab('standings')" id="tabStandingsBtn" class="pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
+                        Clasificación (Standings)
+                    </button>
+                </div>
+
+                <div class="pb-2 flex items-center gap-2">
+                    <button onclick="copyTournamentLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-obsidian-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        Compartir Enlace
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto flex-1">
+
+                <!-- Tab 1: Pairings View -->
+                <div id="modalPairingsView" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Mostrando emparejamientos oficiales de la ronda activa:</span>
+                        <div class="flex items-center gap-1.5" id="modalRoundSelector">
+                            <button onclick="selectModalRound(1)" class="modal-r-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">Ronda 1</button>
+                            <button onclick="selectModalRound(2)" class="modal-r-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">Ronda 2</button>
+                            <button onclick="selectModalRound(3)" class="modal-r-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Ronda 3</button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 dark:bg-obsidian-800/70 text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                <tr>
+                                    <th class="py-3 px-4 text-center w-16">Mesa</th>
+                                    <th class="py-3 px-4">Jugador Blancas</th>
+                                    <th class="py-3 px-4 text-center w-28">Resultado</th>
+                                    <th class="py-3 px-4 text-right">Jugador Negras</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalPairingsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm">
+                                <!-- Filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Standings View -->
+                <div id="modalStandingsView" class="hidden space-y-4">
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span>Desempates aplicados: <strong>1. Buchholz Corte 1 (BH-C1)</strong> • <strong>2. Sonneborn-Berger (SB)</strong></span>
+                        <span class="font-mono">Pts / Max</span>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 dark:bg-obsidian-800/70 text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                <tr>
+                                    <th class="py-3 px-4 w-14 text-center">Pos</th>
+                                    <th class="py-3 px-4">Jugador</th>
+                                    <th class="py-3 px-4 text-center">ELO</th>
+                                    <th class="py-3 px-4 text-center">Pts</th>
+                                    <th class="py-3 px-4 text-center">BH-C1</th>
+                                    <th class="py-3 px-4 text-center">SB</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalStandingsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm">
+                                <!-- Filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: QUICK CREATE TOURNAMENT ==================== -->
+    <div id="createTournamentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-obsidian-900 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 dark:bg-obsidian-800 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="trophy" class="w-5 h-5 text-emerald-500"></i>
+                    Crear Nuevo Torneo
+                </h3>
+                <button onclick="closeCreateModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateTournament(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Nombre del Torneo</label>
+                    <input type="text" required placeholder="Ej. I Torneo Blitz Nocturno Club Ajedrez" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Sistema de Pareo</label>
+                        <select class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option>Suizo (FIDE Dutch)</option>
+                            <option>Round Robin (Liga)</option>
+                            <option>Arena Continua</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ritmo de Juego</label>
+                        <select class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option>Clásico (90' + 30")</option>
+                            <option>Rápido (15' + 10")</option>
+                            <option>Blitz (3' + 2")</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Número de Rondas</label>
+                        <input type="number" value="7" min="3" max="15" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ciudad / Sede</label>
+                        <input type="text" placeholder="Ej. Barcelona" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="pt-3 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeCreateModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/20">Generar Sala de Torneo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // -------------------- 1. THEME MANAGEMENT (LIGHT / DARK) --------------------
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+        // Load saved theme or system preference
+        if (localStorage.getItem('matchess-theme') === 'dark' ||
+           (!localStorage.getItem('matchess-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('matchess-theme', isDark ? 'dark' : 'light');
+        });
+
+        // -------------------- 2. HERO INTERACTIVE PAIRINGS WIDGET --------------------
+        const initialHeroData = {
+            1: [
+                { board: 1, white: { title: 'GM', name: 'Vallejo Pons, F.', elo: 2658 }, black: { title: '', name: 'Méndez Ríos, C.', elo: 2140 }, result: '1 - 0' },
+                { board: 2, white: { title: '', name: 'Sánchez Ortega, L.', elo: 2125 }, black: { title: 'IM', name: 'Salgado López, I.', elo: 2594 }, result: '0 - 1' },
+                { board: 3, white: { title: 'FM', name: 'Navarro Cía, M.', elo: 2380 }, black: { title: '', name: 'Torres Vega, A.', elo: 2095 }, result: '½ - ½' },
+                { board: 4, white: { title: '', name: 'Gómez Pardo, E.', elo: 2080 }, black: { title: 'WGM', name: 'Vega Gutiérrez, S.', elo: 2365 }, result: '0 - 1' },
+            ],
+            2: [
+                { board: 1, white: { title: 'IM', name: 'Salgado López, I.', elo: 2594 }, black: { title: 'WGM', name: 'Vega Gutiérrez, S.', elo: 2365 }, result: '½ - ½' },
+                { board: 2, white: { title: 'GM', name: 'Vallejo Pons, F.', elo: 2658 }, black: { title: 'FM', name: 'Ruiz Castillo, J.', elo: 2340 }, result: '1 - 0' },
+                { board: 3, white: { title: 'FM', name: 'Navarro Cía, M.', elo: 2380 }, black: { title: 'CM', name: 'Delgado Soto, P.', elo: 2210 }, result: '1 - 0' },
+                { board: 4, white: { title: '', name: 'Torres Vega, A.', elo: 2095 }, black: { title: '', name: 'Méndez Ríos, C.', elo: 2140 }, result: '0 - 1' },
+            ],
+            3: [
+                { board: 1, white: { title: 'GM', name: 'Vallejo Pons, F.', elo: 2658 }, black: { title: 'IM', name: 'Salgado López, I.', elo: 2594 }, result: '* (En juego)' },
+                { board: 2, white: { title: 'WGM', name: 'Vega Gutiérrez, S.', elo: 2365 }, black: { title: 'FM', name: 'Navarro Cía, M.', elo: 2380 }, result: '½ - ½' },
+                { board: 3, white: { title: 'FM', name: 'Ruiz Castillo, J.', elo: 2340 }, black: { title: '', name: 'Méndez Ríos, C.', elo: 2140 }, result: '* (En juego)' },
+                { board: 4, white: { title: 'CM', name: 'Delgado Soto, P.', elo: 2210 }, black: { title: '', name: 'Sánchez Ortega, L.', elo: 2125 }, result: '1 - 0' },
+            ]
+        };
+
+        let heroPairingsState = JSON.parse(JSON.stringify(initialHeroData));
+        let currentHeroRound = 3;
+        const resultCycle = ['* (En juego)', '1 - 0', '½ - ½', '0 - 1'];
+
+        function renderHeroPairings() {
+            const tbody = document.getElementById('heroPairingsBody');
+            const matches = heroPairingsState[currentHeroRound];
+
+            tbody.innerHTML = matches.map((m, idx) => {
+                const isLive = m.result.includes('*');
+                const whiteWin = m.result === '1 - 0';
+                const blackWin = m.result === '0 - 1';
+
+                return `
+                    <tr class="hover:bg-slate-50/90 dark:hover:bg-obsidian-800/50 transition-colors">
+                        <td class="py-3 pl-4 pr-2 text-center font-mono text-xs text-slate-400">${m.board}</td>
+                        <td class="py-3 px-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300 shrink-0" title="Blancas"></span>
+                                ${m.white.title ? `<span class="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">${m.white.title}</span>` : ''}
+                                <span class="font-medium ${whiteWin ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-100'} truncate">${m.white.name}</span>
+                            </div>
+                            <div class="text-[11px] font-mono text-slate-400 pl-4">${m.white.elo}</div>
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <button
+                                onclick="cycleHeroResult(${idx})"
+                                title="Clic para cambiar resultado"
+                                class="px-2.5 py-1 rounded-lg font-mono text-xs font-semibold transition-all active:scale-95 ${
+                                    isLive
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 animate-pulse-slow'
+                                    : 'bg-slate-100 dark:bg-obsidian-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-500'
+                                }"
+                            >
+                                ${isLive ? 'En juego' : m.result}
+                            </button>
+                        </td>
+                        <td class="py-3 pl-2 pr-4 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <span class="font-medium ${blackWin ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-100'} truncate">${m.black.name}</span>
+                                ${m.black.title ? `<span class="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">${m.black.title}</span>` : ''}
+                                <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 dark:bg-slate-600 border border-slate-600 shrink-0" title="Negras"></span>
+                            </div>
+                            <div class="text-[11px] font-mono text-slate-400 pr-4">${m.black.elo}</div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('heroStatsLabel').textContent = `148 jugadores • Ronda ${currentHeroRound} de 9`;
+        }
+
+        function setHeroRound(round) {
+            currentHeroRound = round;
+            document.querySelectorAll('.hero-round-btn').forEach(btn => {
+                const btnRound = Number(btn.dataset.round);
+                if (btnRound === round) {
+                    btn.className = 'hero-round-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-white dark:bg-obsidian-800 text-emerald-600 dark:text-emerald-400 shadow-sm';
+                } else {
+                    btn.className = 'hero-round-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                }
+            });
+            renderHeroPairings();
+        }
+
+        function cycleHeroResult(matchIndex) {
+            const currentRes = heroPairingsState[currentHeroRound][matchIndex].result;
+            const nextIdx = (resultCycle.indexOf(currentRes) + 1) % resultCycle.length;
+            heroPairingsState[currentHeroRound][matchIndex].result = resultCycle[nextIdx];
+            renderHeroPairings();
+        }
+
+        function resetHeroSimulation() {
+            heroPairingsState = JSON.parse(JSON.stringify(initialHeroData));
+            setHeroRound(3);
+            showToast('Marcadores de demostración restablecidos');
+        }
+
+        // -------------------- 3. ACTIVE TOURNAMENTS DATA & FILTERS --------------------
+        const tournamentsData = [
+            {
+                id: 'open-madrid',
+                name: 'VII Open Internacional Ciudad de Madrid',
+                city: 'Madrid, España',
+                status: 'En curso',
+                roundInfo: 'Ronda 3 / 9 en juego',
+                pace: 'Clásico',
+                timeControl: '90\' + 30"',
+                players: 148,
+                avgElo: 2145,
+                arbiter: 'AI M. Rodríguez'
+            },
+            {
+                id: 'rapido-bcn',
+                name: 'Memorial Josep Maria Llobet — Rápidas',
+                city: 'Barcelona, España',
+                status: 'En curso',
+                roundInfo: 'Ronda 6 / 8 en juego',
+                pace: 'Rápido',
+                timeControl: '15\' + 5"',
+                players: 96,
+                avgElo: 1980,
+                arbiter: 'AF C. Ferrer'
+            },
+            {
+                id: 'blitz-cdmx',
+                name: 'Torneo Nocturno Arena Reforma Blitz',
+                city: 'Ciudad de México, MX',
+                status: 'En curso',
+                roundInfo: 'Ronda 9 / 11 en juego',
+                pace: 'Blitz',
+                timeControl: '3\' + 2"',
+                players: 64,
+                avgElo: 1890,
+                arbiter: 'AN R. Hernández'
+            },
+            {
+                id: 'magistral-sevilla',
+                name: 'Cerrado Magistral Norma MI Sevilla',
+                city: 'Sevilla, España',
+                status: 'Próximo',
+                roundInfo: 'Inicia mañana • 17:00',
+                pace: 'Clásico',
+                timeControl: '90\' + 30"',
+                players: 10,
+                avgElo: 2412,
+                arbiter: 'AI L. Domínguez'
+            },
+            {
+                id: 'escolar-valencia',
+                name: 'Campeonato Autonómico Sub-16 Valencia',
+                city: 'Valencia, España',
+                status: 'Finalizado',
+                roundInfo: '7 / 7 Rondas completadas',
+                pace: 'Rápido',
+                timeControl: '20\' + 5"',
+                players: 182,
+                avgElo: 1620,
+                arbiter: 'AF E. Navarro'
+            },
+            {
+                id: 'copa-buenos-aires',
+                name: 'Copa Otoño Club Argentino de Ajedrez',
+                city: 'Buenos Aires, AR',
+                status: 'Próximo',
+                roundInfo: 'Inicia Sábado • 14:30',
+                pace: 'Blitz',
+                timeControl: '5\' + 3"',
+                players: 112,
+                avgElo: 2030,
+                arbiter: 'AI G. Pereyra'
+            }
+        ];
+
+        let activeFilters = {
+            search: '',
+            pace: 'all',
+            status: 'all'
+        };
+
+        function renderTournaments() {
+            const grid = document.getElementById('tournamentsGrid');
+            const emptyState = document.getElementById('emptyTournamentsState');
+            const countLabel = document.getElementById('tournamentCountLabel');
+
+            const filtered = tournamentsData.filter(t => {
+                const matchesSearch = t.name.toLowerCase().includes(activeFilters.search) ||
+                                      t.city.toLowerCase().includes(activeFilters.search) ||
+                                      t.arbiter.toLowerCase().includes(activeFilters.search);
+                const matchesPace = activeFilters.pace === 'all' || t.pace === activeFilters.pace;
+                const matchesStatus = activeFilters.status === 'all' || t.status === activeFilters.status;
+                return matchesSearch && matchesPace && matchesStatus;
+            });
+
+            countLabel.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'torneo' : 'torneos'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(t => {
+                let statusBadge = '';
+                if (t.status === 'En curso') {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        ${t.roundInfo}
+                    </span>`;
+                } else if (t.status === 'Próximo') {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                        <i data-lucide="calendar" class="w-3 h-3"></i>
+                        ${t.roundInfo}
+                    </span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-400">
+                        <i data-lucide="check" class="w-3 h-3"></i>
+                        ${t.roundInfo}
+                    </span>`;
+                }
+
+                return `
+                    <article class="group rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm hover:shadow-xl hover:shadow-slate-900/5 dark:hover:shadow-black/30 hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                ${statusBadge}
+                                <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">${t.pace} • ${t.timeControl}</span>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
+                                ${t.name}
+                            </h3>
+
+                            <div class="mt-3 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span>${t.city}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span><strong>${t.players}</strong> jugadores • ELO medio <strong>${t.avgElo}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+                            <span class="text-[11px] font-mono text-slate-400">${t.arbiter}</span>
+                            <button onclick="openTournamentModal('${t.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-obsidian-800 text-white dark:text-emerald-400 hover:bg-emerald-600 dark:hover:bg-emerald-500 dark:hover:text-obsidian-950 transition-colors">
+                                <span>Pareos y Clasificación</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function setFilter(type, value) {
+            activeFilters[type] = value;
+
+            if (type === 'pace') {
+                document.querySelectorAll('.pace-btn').forEach(btn => {
+                    if (btn.dataset.pace === value) {
+                        btn.className = 'pace-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 transition-all';
+                    } else {
+                        btn.className = 'pace-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all';
+                    }
+                });
+            }
+
+            if (type === 'status') {
+                document.querySelectorAll('.status-btn').forEach(btn => {
+                    if (btn.dataset.status === value) {
+                        btn.className = 'status-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-all';
+                    } else {
+                        btn.className = 'status-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition-all';
+                    }
+                });
+            }
+
+            renderTournaments();
+        }
+
+        function resetAllFilters() {
+            activeFilters = { search: '', pace: 'all', status: 'all' };
+            document.getElementById('tournamentSearchInput').value = '';
+            setFilter('pace', 'all');
+            setFilter('status', 'all');
+        }
+
+        // Sync search inputs (main & navbar)
+        const mainSearchInput = document.getElementById('tournamentSearchInput');
+        const navSearchInput = document.getElementById('navQuickSearch');
+
+        mainSearchInput.addEventListener('input', (e) => {
+            activeFilters.search = e.target.value.toLowerCase().trim();
+            navSearchInput.value = e.target.value;
+            renderTournaments();
+        });
+
+        navSearchInput.addEventListener('input', (e) => {
+            activeFilters.search = e.target.value.toLowerCase().trim();
+            mainSearchInput.value = e.target.value;
+            renderTournaments();
+            if (window.scrollY < 400 && activeFilters.search.length > 1) {
+                document.getElementById('torneos').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // Keyboard shortcut '/' for quick search
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                navSearchInput.focus();
+            }
+            if (e.key === 'Escape') {
+                closeTournamentModal();
+                closeCreateModal();
+            }
+        });
+
+        // -------------------- 4. TOURNAMENT DETAILS MODAL (PAIRINGS & STANDINGS) --------------------
+        const sampleStandings = [
+            { pos: 1, title: 'GM', name: 'Vallejo Pons, Francisco', elo: 2658, pts: '2.5', bh: '4.5', sb: '3.75' },
+            { pos: 2, title: 'IM', name: 'Salgado López, Iván', elo: 2594, pts: '2.5', bh: '4.0', sb: '3.25' },
+            { pos: 3, title: 'WGM', name: 'Vega Gutiérrez, Sabrina', elo: 2365, pts: '2.0', bh: '4.5', sb: '3.00' },
+            { pos: 4, title: 'FM', name: 'Navarro Cía, Miguel', elo: 2380, pts: '2.0', bh: '3.5', sb: '2.25' },
+            { pos: 5, title: 'FM', name: 'Ruiz Castillo, Javier', elo: 2340, pts: '2.0', bh: '3.0', sb: '2.00' },
+            { pos: 6, title: 'CM', name: 'Delgado Soto, Pablo', elo: 2210, pts: '1.5', bh: '3.5', sb: '1.75' },
+            { pos: 7, title: '', name: 'Méndez Ríos, Carlos', elo: 2140, pts: '1.0', bh: '4.0', sb: '1.00' },
+        ];
+
+        let currentModalRound = 3;
+
+        function openTournamentModal(tournamentId) {
+            const tournament = tournamentsData.find(t => t.id === tournamentId) || tournamentsData[0];
+
+            document.getElementById('modalTitle').textContent = tournament.name;
+            document.getElementById('modalMetaInfo').textContent = `${tournament.city} • ${tournament.pace} (${tournament.timeControl}) • ${tournament.players} jugadores`;
+            document.getElementById('modalStatusBadge').textContent = tournament.roundInfo;
+
+            selectModalRound(3);
+            renderModalStandings();
+            switchModalTab('pairings');
+
+            const modal = document.getElementById('tournamentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTournamentModal() {
+            const modal = document.getElementById('tournamentModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function switchModalTab(tab) {
+            const pairingsView = document.getElementById('modalPairingsView');
+            const standingsView = document.getElementById('modalStandingsView');
+            const tabPairingsBtn = document.getElementById('tabPairingsBtn');
+            const tabStandingsBtn = document.getElementById('tabStandingsBtn');
+
+            if (tab === 'pairings') {
+                pairingsView.classList.remove('hidden');
+                standingsView.classList.add('hidden');
+                tabPairingsBtn.className = 'pb-3 text-sm font-semibold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 transition-colors';
+                tabStandingsBtn.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors';
+            } else {
+                pairingsView.classList.add('hidden');
+                standingsView.classList.remove('hidden');
+                tabStandingsBtn.className = 'pb-3 text-sm font-semibold border-b-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 transition-colors';
+                tabPairingsBtn.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors';
+            }
+        }
+
+        function selectModalRound(round) {
+            currentModalRound = round;
+            document.querySelectorAll('.modal-r-btn').forEach((btn, i) => {
+                if (i + 1 === round) {
+                    btn.className = 'modal-r-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'modal-r-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                }
+            });
+
+            const matches = heroPairingsState[round];
+            const tbody = document.getElementById('modalPairingsTableBody');
+            tbody.innerHTML = matches.map(m => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-obsidian-800/40">
+                    <td class="py-3 px-4 text-center font-mono text-xs text-slate-400">${m.board}</td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300"></span>
+                            ${m.white.title ? `<span class="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">${m.white.title}</span>` : ''}
+                            <span class="font-medium text-slate-900 dark:text-white">${m.white.name}</span>
+                            <span class="text-xs font-mono text-slate-400">(${m.white.elo})</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <span class="px-2.5 py-1 rounded-md font-mono text-xs font-bold bg-slate-100 dark:bg-obsidian-800 text-slate-800 dark:text-slate-200">
+                            ${m.result}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <span class="text-xs font-mono text-slate-400">(${m.black.elo})</span>
+                            <span class="font-medium text-slate-900 dark:text-white">${m.black.name}</span>
+                            ${m.black.title ? `<span class="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">${m.black.title}</span>` : ''}
+                            <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 dark:bg-slate-600 border border-slate-600"></span>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderModalStandings() {
+            const tbody = document.getElementById('modalStandingsTableBody');
+            tbody.innerHTML = sampleStandings.map(p => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-obsidian-800/40">
+                    <td class="py-3 px-4 text-center font-mono text-xs font-bold ${p.pos <= 3 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">
+                        ${p.pos === 1 ? '🥇' : p.pos === 2 ? '🥈' : p.pos === 3 ? '🥉' : p.pos}
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            ${p.title ? `<span class="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400">${p.title}</span>` : ''}
+                            <span class="font-medium text-slate-900 dark:text-white">${p.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-center font-mono text-xs text-slate-500">${p.elo}</td>
+                    <td class="py-3 px-4 text-center font-mono text-sm font-bold text-slate-900 dark:text-white">${p.pts}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs text-slate-500">${p.bh}</td>
+                    <td class="py-3 px-4 text-center font-mono text-xs text-slate-500">${p.sb}</td>
+                </tr>
+            `).join('');
+        }
+
+        // -------------------- 5. CREATE MODAL & UTILITIES --------------------
+        function openCreateModal() {
+            const modal = document.getElementById('createTournamentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCreateModal() {
+            const modal = document.getElementById('createTournamentModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleCreateTournament(e) {
+            e.preventDefault();
+            closeCreateModal();
+            showToast('¡Torneo creado! Redirigiendo al panel de inscripción de jugadores...');
+        }
+
+        function copyTournamentLink() {
+            const dummyInput = document.createElement('input');
+            dummyInput.value = 'https://matchess.app/torneos/open-madrid-2026';
+            document.body.appendChild(dummyInput);
+            dummyInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummyInput);
+            showToast('Enlace del torneo copiado al portapapeles');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-3 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-obsidian-950 text-xs font-semibold shadow-xl flex items-center gap-2 transition-all transform translate-y-2 opacity-0';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-obsidian-950"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initial Renders on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHeroPairings();
+            renderTournaments();
+        });
+    </script>
+</body>
+</html>
