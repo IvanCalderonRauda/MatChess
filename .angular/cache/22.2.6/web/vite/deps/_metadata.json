@@ -1,0 +1,46 @@
+{
+  "hash": "5ad49620",
+  "configHash": "72dc544d",
+  "lockfileHash": "658672fa",
+  "browserHash": "71f0371e",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "1ad159d5",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "2425e756",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "154ea160",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "84f95311",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "common-DmwOOCfg": {
+      "file": "common-DmwOOCfg.js",
+      "isDynamicEntry": false
+    },
+    "core-D4iryrxe": {
+      "file": "core-D4iryrxe.js",
+      "isDynamicEntry": false
+    },
+    "platform-browser-Dw4rM-pZ": {
+      "file": "platform-browser-Dw4rM-pZ.js",
+      "isDynamicEntry": false
+    }
+  }
+}
