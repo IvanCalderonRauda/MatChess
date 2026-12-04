@@ -1,8 +1,18 @@
-import { Route } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
-import { Home } from './pages/home/home';
+import { Routes } from '@angular/router';
+import { MainLayout } from './layout/main-layout/main-layout';
 
-export const appRoutes: Route[] = [
-  { path: '', component: NxWelcome },
-  { path: 'Home', component: Home },
+export const routes: Routes = [
+  {
+    path: '',
+    component: MainLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./pages/home/home').then((module) => module.Home),
+        title: 'MatChess | Inicio',
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];
