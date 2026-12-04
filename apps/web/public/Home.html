@@ -78,79 +78,6 @@
 </head>
 <body class="bg-ivory-50 text-slate-800 dark:bg-obsidian-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400">
 
-    <!-- ==================== NAVBAR ==================== -->
-    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-ivory-50/85 dark:bg-obsidian-950/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-4">
-
-                <!-- Brand Logo -->
-                <a href="#" class="flex items-center gap-2.5 group shrink-0">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/25 group-hover:scale-105 transition-transform">
-                        <!-- Custom MatChess King & Checkered Crown SVG -->
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2v3" />
-                            <path d="M10.5 3.5h3" />
-                            <path d="M5 18h14" />
-                            <path d="M6 21h12" />
-                            <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" fill="currentColor" fill-opacity="0.2" />
-                            <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" />
-                        </svg>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">Mat<span class="text-emerald-600 dark:text-emerald-400">Chess</span></span>
-                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">FIDE Engine</span>
-                    </div>
-                </a>
-
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
-                    <a href="#torneos" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Explorar Torneos</a>
-                    <button onclick="openCreateModal()" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Crear Torneo</button>
-                    <a href="#caracteristicas" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Cómo Funciona</a>
-                    <a href="#arbitros" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1">
-                        Árbitros
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    </a>
-                </nav>
-
-                <!-- Quick Search Input (Desktop) -->
-                <div class="hidden md:flex items-center relative flex-1 max-w-xs">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></i>
-                    <input
-                        type="text"
-                        id="navQuickSearch"
-                        placeholder="Buscar jugador, FIDE ID o torneo..."
-                        class="w-full pl-9 pr-12 py-1.5 text-sm rounded-lg bg-slate-100/80 dark:bg-obsidian-800/90 border border-slate-200 dark:border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all placeholder:text-slate-400"
-                    >
-                    <kbd class="hidden xl:inline-block absolute right-2.5 text-[10px] font-mono text-slate-400 bg-white dark:bg-obsidian-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">/</kbd>
-                </div>
-
-                <!-- Right Actions: Theme Toggle & Auth/CTA -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Theme Switcher -->
-                    <button
-                        id="themeToggleBtn"
-                        aria-label="Alternar tema claro u oscuro"
-                        class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-obsidian-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all"
-                        title="Cambiar tema"
-                    >
-                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
-                    </button>
-
-                    <button onclick="showToast('Modal de inicio de sesión para árbitros y clubes')" class="hidden sm:inline-flex px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-                        Iniciar Sesión
-                    </button>
-
-                    <button onclick="openCreateModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-obsidian-950 shadow-sm shadow-emerald-600/20 transition-all active:scale-95">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Organizar Torneo</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
     <!-- ==================== HERO SECTION ==================== -->
     <section class="relative overflow-hidden chess-grid-bg pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-200/70 dark:border-slate-800/70">
         <!-- Ambient Glow -->
@@ -440,61 +367,6 @@
         </div>
     </section>
 
-    <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-ivory-50 dark:bg-obsidian-950 border-t border-slate-200/80 dark:border-slate-800/80 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200/70 dark:border-slate-800/70">
-                <div class="md:col-span-2 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shadow-emerald-500/20">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2v3" />
-                                <path d="M10.5 3.5h3" />
-                                <path d="M5 18h14" />
-                                <path d="M6 21h12" />
-                                <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" fill="currentColor" fill-opacity="0.2" />
-                                <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" />
-                            </svg>
-                        </div>
-                        <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Mat<span class="text-emerald-600 dark:text-emerald-400">Chess</span></span>
-                    </div>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-                        La plataforma de nueva generación para la gestión, pareo y publicación en tiempo real de torneos de ajedrez presenciales y escolares.
-                    </p>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider font-semibold text-slate-900 dark:text-white mb-3">Plataforma</h4>
-                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
-                        <li><a href="#torneos" class="hover:text-emerald-600 dark:hover:text-emerald-400">Explorar Torneos</a></li>
-                        <li><button onclick="openCreateModal()" class="hover:text-emerald-600 dark:hover:text-emerald-400">Crear Torneo</button></li>
-                        <li><a href="#caracteristicas" class="hover:text-emerald-600 dark:hover:text-emerald-400">Motor de Pareos FIDE</a></li>
-                        <li><a href="#arbitros" class="hover:text-emerald-600 dark:hover:text-emerald-400">Guía para Árbitros</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider font-semibold text-slate-900 dark:text-white mb-3">Recursos</h4>
-                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
-                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Reglamento FIDE (C.04)</a></li>
-                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Sistemas de Desempate</a></li>
-                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Integración DGT Live</a></li>
-                        <li><a href="#" class="hover:text-emerald-600 dark:hover:text-emerald-400">Estado del Servicio</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <p>© 2026 MatChess Platform. Diseñado con pasión por el ajedrez.</p>
-                <div class="flex items-center gap-6">
-                    <a href="#" class="hover:text-slate-800 dark:hover:text-slate-200">Privacidad</a>
-                    <a href="#" class="hover:text-slate-800 dark:hover:text-slate-200">Términos</a>
-                    <a href="#" class="hover:text-slate-800 dark:hover:text-slate-200">API Pública</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
     <!-- ==================== MODAL: TOURNAMENT DETAILS (PAIRINGS & STANDINGS) ==================== -->
     <div id="tournamentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm transition-opacity">
         <div class="bg-white dark:bg-obsidian-900 w-full max-w-4xl max-h-[90vh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -656,7 +528,6 @@
 
         // -------------------- 1. THEME MANAGEMENT (LIGHT / DARK) --------------------
         const htmlEl = document.documentElement;
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
 
         // Load saved theme or system preference
         if (localStorage.getItem('matchess-theme') === 'dark' ||
@@ -664,10 +535,10 @@
             htmlEl.classList.add('dark');
         }
 
-        themeToggleBtn.addEventListener('click', () => {
-            htmlEl.classList.toggle('dark');
-            const isDark = htmlEl.classList.contains('dark');
-            localStorage.setItem('matchess-theme', isDark ? 'dark' : 'light');
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'matchess-theme') {
+                htmlEl.classList.toggle('dark', event.newValue === 'dark');
+            }
         });
 
         // -------------------- 2. HERO INTERACTIVE PAIRINGS WIDGET --------------------
@@ -965,30 +836,19 @@
             setFilter('status', 'all');
         }
 
-        // Sync search inputs (main & navbar)
+        // Search tournaments
         const mainSearchInput = document.getElementById('tournamentSearchInput');
-        const navSearchInput = document.getElementById('navQuickSearch');
 
         mainSearchInput.addEventListener('input', (e) => {
             activeFilters.search = e.target.value.toLowerCase().trim();
-            navSearchInput.value = e.target.value;
             renderTournaments();
-        });
-
-        navSearchInput.addEventListener('input', (e) => {
-            activeFilters.search = e.target.value.toLowerCase().trim();
-            mainSearchInput.value = e.target.value;
-            renderTournaments();
-            if (window.scrollY < 400 && activeFilters.search.length > 1) {
-                document.getElementById('torneos').scrollIntoView({ behavior: 'smooth' });
-            }
         });
 
         // Keyboard shortcut '/' for quick search
         document.addEventListener('keydown', (e) => {
             if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
                 e.preventDefault();
-                navSearchInput.focus();
+                mainSearchInput.focus();
             }
             if (e.key === 'Escape') {
                 closeTournamentModal();
