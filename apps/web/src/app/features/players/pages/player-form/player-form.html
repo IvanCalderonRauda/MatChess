@@ -1,0 +1,99 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/torneos', tournamentId(), 'players']">
+    ← Volver a jugadores
+  </a>
+
+  <header class="page-header">
+    <p class="eyebrow">{{ isEdit() ? 'Edición' : 'Inscripción' }}</p>
+    <h1>{{ isEdit() ? 'Editar jugador' : 'Inscribir jugador' }}</h1>
+    <p class="muted">
+      @if (isEdit()) {
+        Actualiza los datos del jugador.
+      } @else {
+        Completa los datos para inscribir al jugador en el torneo.
+      }
+    </p>
+  </header>
+
+  @if (playerNotFound()) {
+    <p class="error card">No se encontró el jugador solicitado.</p>
+  } @else {
+    <form
+      class="form card"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+    >
+      <div class="field">
+        <label for="player-name">Nombre</label>
+        <input
+          id="player-name"
+          type="text"
+          formControlName="name"
+          autocomplete="name"
+        />
+        @if (
+          form.controls.name.touched &&
+          form.controls.name.hasError('required')
+        ) {
+          <small class="error">El nombre es obligatorio.</small>
+        } @else if (
+          form.controls.name.touched &&
+          form.controls.name.hasError('minlength')
+        ) {
+          <small class="error">
+            El nombre debe tener al menos 3 caracteres.
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="player-rating">Rating (ELO)</label>
+        <input
+          id="player-rating"
+          type="number"
+          formControlName="rating"
+          min="0"
+          max="3000"
+        />
+        @if (
+          form.controls.rating.touched &&
+          form.controls.rating.hasError('required')
+        ) {
+          <small class="error">El rating es obligatorio.</small>
+        } @else if (
+          form.controls.rating.touched &&
+          form.controls.rating.hasError('min')
+        ) {
+          <small class="error">El rating no puede ser menor que 0.</small>
+        } @else if (
+          form.controls.rating.touched &&
+          form.controls.rating.hasError('max')
+        ) {
+          <small class="error">El rating no puede ser mayor que 3000.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="player-club">
+          Club <span class="optional">(opcional)</span>
+        </label>
+        <input id="player-club" type="text" formControlName="club" />
+      </div>
+
+      <div class="field">
+        <label for="player-federation">
+          Federación <span class="optional">(opcional)</span>
+        </label>
+        <input id="player-federation" type="text" formControlName="federation" />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEdit() ? 'Guardar cambios' : 'Inscribir jugador' }}
+        </button>
+        <button type="button" class="btn" (click)="cancel()">Cancelar</button>
+      </div>
+    </form>
+  }
+</section>
