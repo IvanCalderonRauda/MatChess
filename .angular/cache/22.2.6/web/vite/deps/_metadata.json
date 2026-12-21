@@ -1,45 +1,65 @@
 {
-  "hash": "5ad49620",
-  "configHash": "72dc544d",
+  "hash": "393c7ae6",
+  "configHash": "eec2a010",
   "lockfileHash": "658672fa",
-  "browserHash": "71f0371e",
+  "browserHash": "08e4ca69",
   "optimized": {
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "1ad159d5",
+      "fileHash": "d14d9109",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "2425e756",
+      "fileHash": "1577affd",
+      "needsInterop": false
+    },
+    "@angular/core/rxjs-interop": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
+      "file": "@angular_core_rxjs-interop.js",
+      "fileHash": "395369d8",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "154ea160",
+      "fileHash": "0a734192",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "84f95311",
+      "fileHash": "785d169f",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "59d10cc3",
       "needsInterop": false
     }
   },
   "chunks": {
-    "common-DmwOOCfg": {
-      "file": "common-DmwOOCfg.js",
+    "_resource-chunk-CYFtEUrp": {
+      "file": "_resource-chunk-CYFtEUrp.js",
       "isDynamicEntry": false
     },
-    "core-D4iryrxe": {
-      "file": "core-D4iryrxe.js",
+    "common-Co5SWcNG": {
+      "file": "common-Co5SWcNG.js",
       "isDynamicEntry": false
     },
-    "platform-browser-Dw4rM-pZ": {
-      "file": "platform-browser-Dw4rM-pZ.js",
+    "core-CrVEmfUQ": {
+      "file": "core-CrVEmfUQ.js",
+      "isDynamicEntry": false
+    },
+    "esm5-Doa4YBQt": {
+      "file": "esm5-Doa4YBQt.js",
+      "isDynamicEntry": false
+    },
+    "platform-browser-BKr1bL7W": {
+      "file": "platform-browser-BKr1bL7W.js",
       "isDynamicEntry": false
     }
   }

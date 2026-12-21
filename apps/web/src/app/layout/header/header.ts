@@ -51,6 +51,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           >
             Explorar torneos
           </a>
+          <a routerLink="/torneos" routerLinkActive="active">Torneos</a>
+          <a routerLink="/perfil" routerLinkActive="active">Perfil</a>
+          <a routerLink="/login" routerLinkActive="active">Login</a>
           <a
             routerLink="/"
             fragment="caracteristicas"

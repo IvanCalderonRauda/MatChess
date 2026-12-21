@@ -19,6 +19,9 @@ describe('Header', () => {
     expect(
       compiled.querySelector('nav[aria-label="Navegación principal"]'),
     ).toBeTruthy();
-    expect(compiled.querySelectorAll('nav a')).toHaveLength(4);
+    expect(compiled.querySelectorAll('nav a')).toHaveLength(7);
+    expect(compiled.querySelector('a[href="/torneos"]')).toBeTruthy();
+    expect(compiled.querySelector('a[href="/perfil"]')).toBeTruthy();
+    expect(compiled.querySelector('a[href="/login"]')).toBeTruthy();
   });
 });
