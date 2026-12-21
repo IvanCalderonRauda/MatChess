@@ -22,6 +22,14 @@ export const routes: Routes = [
         title: 'MatChess | Torneos',
       },
       {
+        // Ruta hija del torneo: el módulo de jugadores lee el :id desde su ruta padre.
+        path: 'torneos/:id/players',
+        loadChildren: () =>
+          import('./features/players/players.routes').then(
+            (module) => module.PLAYER_ROUTES,
+          ),
+      },
+      {
         path: 'torneos/:id',
         loadComponent: () =>
           import('./pages/tournament-detail/tournament-detail').then(
