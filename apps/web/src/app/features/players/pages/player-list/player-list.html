@@ -1,0 +1,127 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/torneos', tournamentId()]">
+    ← Volver al torneo
+  </a>
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Torneo</p>
+      <h1>Jugadores</h1>
+      <p class="muted">Inscritos en este torneo.</p>
+    </div>
+    <a
+      class="btn btn-primary"
+      [routerLink]="['/torneos', tournamentId(), 'players', 'new']"
+    >
+      Inscribir jugador
+    </a>
+  </header>
+
+  <div class="toolbar card">
+    <label class="search-field">
+      <span>Buscar</span>
+      <input
+        type="search"
+        placeholder="Buscar por nombre..."
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+      />
+    </label>
+
+    <label>
+      <span>Ordenar por</span>
+      <select [value]="sortBy()" (change)="onSortChange($event)">
+        <option value="name">Nombre (A-Z)</option>
+        <option value="rating">Rating (mayor a menor)</option>
+      </select>
+    </label>
+  </div>
+
+  @if (filteredPlayers().length > 0) {
+    <div class="table-wrapper card">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Rating</th>
+            <th scope="col">Club</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="actions-heading">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (
+            player of filteredPlayers();
+            track player.id;
+            let index = $index
+          ) {
+            <tr>
+              <td>{{ index + 1 }}</td>
+              <td>{{ player.name }}</td>
+              <td>{{ player.rating }}</td>
+              <td>{{ player.club || '—' }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-withdrawn]="player.status === 'WITHDRAWN'"
+                >
+                  {{ statusLabels[player.status] }}
+                </span>
+              </td>
+              <td class="actions">
+                @if (pendingWithdrawalId() === player.id) {
+                  <span class="confirm-text">¿Retirar a {{ player.name }}?</span>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    (click)="confirmWithdrawal(player.id)"
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn"
+                    (click)="cancelWithdrawal()"
+                  >
+                    Cancelar
+                  </button>
+                } @else {
+                  <a
+                    class="btn"
+                    [routerLink]="[
+                      '/torneos',
+                      tournamentId(),
+                      'players',
+                      player.id,
+                      'edit',
+                    ]"
+                  >
+                    Editar
+                  </a>
+                  @if (player.status === 'ACTIVE') {
+                    <button
+                      type="button"
+                      class="btn"
+                      (click)="requestWithdrawal(player.id)"
+                    >
+                      Retirar
+                    </button>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="empty card">
+      @if (players().length === 0) {
+        Todavía no hay jugadores inscritos en este torneo.
+      } @else {
+        No hay jugadores que coincidan con la búsqueda.
+      }
+    </p>
+  }
+</section>
