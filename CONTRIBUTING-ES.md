@@ -19,12 +19,27 @@ Workspace [Nx](https://nx.dev) con backend en NestJS (`apps/api`) y frontend en 
 - **Node.js LTS** (usa la versión soportada por Angular 22; verifica con `node -v`).
 - **npm** (el repo fija `npm@10.9.0` en `packageManager`).
 - **Git**.
+- **Docker** con Docker Compose (Docker Desktop en Windows/macOS o Docker Engine en Linux): la base de datos y los servicios de infraestructura se levantan en contenedores.
+- **PostgreSQL**: base de datos relacional del proyecto, ejecutada en Docker. La API accede a ella únicamente mediante un **ORM** (modelos/entidades y migraciones gestionadas por el ORM; nada de SQL crudo disperso en controladores o servicios).
 
 ## Levantar el proyecto
 
 ```bash
 npm install
 ```
+
+### Base de datos (PostgreSQL con Docker)
+
+La base de datos local se levanta con Docker Compose:
+
+```bash
+docker compose up -d
+```
+
+- PostgreSQL queda disponible para la API con las credenciales definidas en el `docker-compose.yml`.
+- La conexión desde la API se configura por variables de entorno (`.env`, que **no** se commitea) y se resuelve a través del ORM.
+- Los cambios de esquema se hacen con migraciones del ORM; no se edita el esquema a mano en la base de datos.
+- Para detener la base de datos: `docker compose down` (añade `-v` si quieres borrar los datos locales).
 
 Scripts disponibles en `package.json`:
 
@@ -225,6 +240,7 @@ Plantilla de descripción:
   npm run test:web
   ```
 
+- Acceso a datos: siempre a través del ORM sobre PostgreSQL (entidades y migraciones versionadas en el repo). No escribir SQL crudo fuera del ORM ni tocar el esquema a mano.
 - Prohibido: código comentado y `console.log` en código final.
 
 ## Errores comunes
@@ -236,6 +252,7 @@ Plantilla de descripción:
 | Lint pasa local pero falla en CI | Correr `npx nx lint api` y `npx nx lint web` antes de subir |
 | Push directo a `main` o `develop` rechazado | Crear una rama desde `develop` y abrir un PR |
 | Archivos basura en el commit (`.env`, `.angular`) | Revisar `git status` antes de commitear |
+| La API no conecta a PostgreSQL (`ECONNREFUSED`) | Verificar que los contenedores están arriba (`docker compose ps` / `docker compose up -d`) y que las variables de entorno del `.env` coinciden con las del `docker-compose.yml` |
 
 Configuración recomendada en GitHub:
 
