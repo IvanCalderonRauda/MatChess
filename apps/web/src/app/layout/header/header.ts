@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../features/auth/services/auth.service';
+import { isSafePictureUrl } from '../../features/auth/utils/return-url.util';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -53,7 +55,22 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           </a>
           <a routerLink="/torneos" routerLinkActive="active">Torneos</a>
           <a routerLink="/perfil" routerLinkActive="active">Perfil</a>
-          <a routerLink="/login" routerLinkActive="active">Login</a>
+          @if (currentUser(); as user) {
+            @if (safePicture(); as picture) {
+              <img
+                class="user-avatar"
+                [src]="picture"
+                [attr.alt]="'Foto de perfil de ' + user.name"
+              />
+            }
+            <span class="user-name">{{ user.name }}</span>
+            <a routerLink="/admin" routerLinkActive="active">Administración</a>
+            <button class="logout" type="button" (click)="logout()">
+              Cerrar sesión
+            </button>
+          } @else {
+            <a routerLink="/login" routerLinkActive="active">Iniciar sesión</a>
+          }
           <a
             routerLink="/"
             fragment="caracteristicas"
@@ -160,6 +177,29 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       color: #059669;
     }
 
+    .user-avatar {
+      border-radius: 50%;
+      height: 1.75rem;
+      width: 1.75rem;
+    }
+
+    .user-name {
+      color: #334155;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .logout {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      color: #475569;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.75rem;
+      padding: 0.4rem 0.65rem;
+    }
+
     :host-context(.dark) .site-header {
       background: #090c12;
       border-color: #1e293b;
@@ -176,6 +216,15 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     :host-context(.dark) nav a:hover,
     :host-context(.dark) nav a.active {
       color: #34d399;
+    }
+
+    :host-context(.dark) .user-name {
+      color: #cbd5e1;
+    }
+
+    :host-context(.dark) .logout {
+      border-color: #475569;
+      color: #cbd5e1;
     }
 
     :host-context(.dark) .theme-toggle {
@@ -196,6 +245,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class Header {
   private readonly document = inject(DOCUMENT);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly currentUser = this.auth.currentUser;
+  readonly safePicture = computed(() => {
+    const picture = this.auth.currentUser()?.picture;
+    return isSafePictureUrl(picture) ? picture : null;
+  });
 
   constructor() {
     const browserWindow = this.document.defaultView;
@@ -218,5 +275,10 @@ export class Header {
       'matchess-theme',
       isDark ? 'dark' : 'light',
     );
+  }
+
+  logout(): void {
+    this.auth.logout();
+    void this.router.navigate(['/']);
   }
 }

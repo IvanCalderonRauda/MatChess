@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { AuthLayout } from './layout/auth-layout/auth-layout';
 import { MainLayout } from './layout/main-layout/main-layout';
+import { authRoutes } from './features/auth/auth.routes';
 
 export const routes: Routes = [
   {
@@ -37,24 +37,8 @@ export const routes: Routes = [
       },
     ],
   },
-  {
-    path: '',
-    component: AuthLayout,
-    children: [
-      {
-        path: 'login',
-        loadComponent: () =>
-          import('./pages/login/login').then((module) => module.Login),
-        title: 'MatChess | Iniciar sesión',
-      },
-      {
-        path: 'registro',
-        loadComponent: () =>
-          import('./pages/register/register').then((module) => module.Register),
-        title: 'MatChess | Registro',
-      },
-    ],
-  },
+  // Rutas de autenticación (login, register y admin) del módulo features/auth.
+  ...authRoutes,
   {
     path: '**',
     component: MainLayout,
