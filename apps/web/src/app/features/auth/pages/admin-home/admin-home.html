@@ -1,0 +1,19 @@
+<section class="page">
+  <p class="eyebrow">Administración</p>
+  <h1>Hola, {{ userName() }}</h1>
+  <p class="muted">Rol: {{ roleLabel() }}</p>
+
+  @if (safePicture(); as picture) {
+    <img
+      class="avatar"
+      [src]="picture"
+      [attr.alt]="'Foto de perfil de ' + userName()"
+      width="48"
+      height="48"
+    />
+  }
+
+  <article class="card">
+    <p>Aquí irá el panel de administración.</p>
+  </article>
+</section>

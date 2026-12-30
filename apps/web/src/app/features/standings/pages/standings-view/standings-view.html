@@ -1,0 +1,52 @@
+<section class="page">
+  <a class="back-link" routerLink="/torneos">← Volver a torneos</a>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <p class="status-note" role="status">Cargando clasificación…</p>
+    }
+    @case ('error') {
+      <div class="notice">
+        <h1>Clasificación no disponible</h1>
+        <p>No se pudo cargar la clasificación. Inténtalo de nuevo más tarde.</p>
+      </div>
+    }
+    @case ('ready') {
+      @if (standings(); as item) {
+        <header class="page-heading">
+          <p class="eyebrow">MatChess</p>
+          <h1>{{ item.tournamentName }}</h1>
+          <p>
+            Clasificación tras la ronda {{ item.roundsPlayed }} de
+            {{ item.totalRounds }}
+            @if (item.roundsPlayed === item.totalRounds) {
+              <span class="badge-final">Final</span>
+            }
+          </p>
+        </header>
+
+        <label class="search">
+          <span class="sr-only">Buscar jugador</span>
+          <input
+            type="search"
+            placeholder="Buscar jugador…"
+            (input)="onSearch($event)"
+          />
+        </label>
+
+        @if (filteredRows().length > 0) {
+          <div class="panel">
+            <app-standings-table
+              [rows]="filteredRows()"
+              [tiebreaks]="item.tiebreaks"
+            />
+          </div>
+        } @else {
+          <p class="empty">
+            No hay jugadores que coincidan con «{{ searchTerm() }}».
+          </p>
+        }
+      }
+    }
+  }
+</section>

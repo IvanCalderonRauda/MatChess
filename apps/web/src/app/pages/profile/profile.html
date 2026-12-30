@@ -1,0 +1,30 @@
+<section class="page">
+  <p class="eyebrow">Cuenta</p>
+  <h1>Mi perfil</h1>
+
+  <article class="profile-card">
+    <div class="avatar" aria-hidden="true">{{ initials }}</div>
+    <div>
+      <h2>{{ user.fullName }}</h2>
+      <p>{{ user.role }}</p>
+    </div>
+    <dl>
+      <div>
+        <dt>Correo electrónico</dt>
+        <dd>{{ user.email }}</dd>
+      </div>
+      <div>
+        <dt>Club</dt>
+        <dd>{{ user.club }}</dd>
+      </div>
+      <div>
+        <dt>Federación</dt>
+        <dd>{{ user.federationId }}</dd>
+      </div>
+      <div>
+        <dt>Miembro desde</dt>
+        <dd>{{ user.memberSince }}</dd>
+      </div>
+    </dl>
+  </article>
+</section>

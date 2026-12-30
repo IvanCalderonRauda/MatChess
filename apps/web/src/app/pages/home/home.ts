@@ -4,27 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-home',
-  template: `
-    <iframe
-      class="home-frame"
-      src="/Home.html"
-      title="Home"
-      #homeFrame
-      (load)="onFrameLoad(homeFrame)"
-    ></iframe>
-  `,
-  styles: `
-    :host {
-      display: block;
-      margin: 0;
-    }
-    .home-frame {
-      display: block;
-      width: 100%;
-      min-height: calc(100vh - 8rem);
-      border: 0;
-    }
-  `,
+  templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class Home implements OnInit {
   private readonly destroyRef = inject(DestroyRef);

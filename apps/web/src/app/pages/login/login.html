@@ -1,0 +1,47 @@
+<section class="auth-card">
+  <a class="brand" routerLink="/">MatChess</a>
+  <h1>Iniciar sesión</h1>
+  <p class="intro">Accede a tu espacio de torneos.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="login-email">Correo electrónico</label>
+      <input
+        id="login-email"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+      />
+      @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+        <small class="error">El correo es obligatorio.</small>
+      } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+        <small class="error">Ingresa un correo válido.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="login-password">Contraseña</label>
+      <input
+        id="login-password"
+        type="password"
+        autocomplete="current-password"
+        formControlName="password"
+      />
+      @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+        <small class="error">La contraseña es obligatoria.</small>
+      } @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+        <small class="error">Debe tener al menos 8 caracteres.</small>
+      }
+    </div>
+
+    <button type="submit">Entrar</button>
+  </form>
+
+  @if (submitted) {
+    <p class="notice">Autenticación de demostración; aún no está conectada.</p>
+  }
+
+  <p class="switch-link">
+    ¿No tienes cuenta? <a routerLink="/registro">Regístrate</a>
+  </p>
+</section>

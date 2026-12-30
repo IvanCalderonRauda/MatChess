@@ -1,0 +1,71 @@
+<section class="page">
+  <a class="back-link" routerLink="/torneos">← Volver a torneos</a>
+
+  @if (tournament(); as item) {
+    <header class="page-heading">
+      <p class="eyebrow">{{ systemLabels[item.system] }}</p>
+      <h1>{{ item.name }}</h1>
+      <p>
+        {{ formatDate(item.date) }} · {{ item.venue }} ·
+        {{ statusLabels[item.status] }}
+      </p>
+      <a
+        class="players-link"
+        [routerLink]="['/torneos', item.id, 'players']"
+      >
+        Jugadores
+      </a>
+    </header>
+
+    <section class="panel" aria-labelledby="players-heading">
+      <h2 id="players-heading">Jugadores</h2>
+      <ul class="player-list">
+        @for (player of item.players; track player.id) {
+          <li>
+            <span>
+              @if (player.title) {
+                <strong>{{ player.title }} </strong>
+              }
+              {{ player.name }}
+            </span>
+            <span>{{ player.rating }} ELO</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="rounds-heading">
+      <h2 id="rounds-heading">Rondas y pareos</h2>
+      @for (round of item.rounds; track round.number) {
+        <div class="round">
+          <h3>Ronda {{ round.number }} · {{ roundStatusLabels[round.status] }}</h3>
+          <ul class="pairing-list">
+            @for (pairing of round.pairings; track pairing.board) {
+              <li>
+                <span>Mesa {{ pairing.board }}</span>
+                <span>{{ pairing.whitePlayer.name }}</span>
+                <strong>{{ resultLabels[pairing.result] }}</strong>
+                <span>{{ pairing.blackPlayer?.name ?? 'Bye' }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="standings-heading">
+      <h2 id="standings-heading">Clasificación</h2>
+      <ol class="standing-list">
+        @for (standing of item.standings; track standing.player.id) {
+          <li>
+            <span>{{ standing.player.name }}</span>
+            <span>{{ standing.points }} pts · desempate {{ standing.tiebreak }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+  } @else {
+    <h1>Detalle del torneo</h1>
+    <p>No se encontró el torneo solicitado.</p>
+  }
+</section>
