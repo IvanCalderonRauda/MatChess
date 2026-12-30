@@ -30,6 +30,14 @@ export const routes: Routes = [
         title: 'MatChess | Detalle del torneo',
       },
       {
+        path: 'clasificacion',
+        loadChildren: () =>
+          import('./features/standings/standings.routes').then(
+            (module) => module.standingsRoutes,
+          ),
+        title: 'MatChess | Clasificación',
+      },
+      {
         path: 'perfil',
         loadComponent: () =>
           import('./pages/profile/profile').then((module) => module.Profile),
