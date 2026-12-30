@@ -26,6 +26,12 @@ import { TournamentsService } from '../../services/tournaments.service';
             {{ formatDate(item.date) }} · {{ item.venue }} ·
             {{ statusLabels[item.status] }}
           </p>
+          <a
+            class="players-link"
+            [routerLink]="['/torneos', item.id, 'players']"
+          >
+            Jugadores
+          </a>
         </header>
 
         <section class="panel" aria-labelledby="players-heading">
@@ -102,6 +108,21 @@ import { TournamentsService } from '../../services/tournaments.service';
 
     .page-heading {
       margin: 0.75rem 0;
+    }
+
+    .players-link {
+      background: #059669;
+      border-radius: 0.5rem;
+      color: #fff;
+      display: inline-block;
+      font-weight: 600;
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.9rem;
+      text-decoration: none;
+    }
+
+    .players-link:hover {
+      background: #047857;
     }
 
     .eyebrow {
