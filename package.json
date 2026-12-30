@@ -8,7 +8,8 @@
       "test:api": "nx test api",
       "start:web": "nx serve web",
       "build:web": "nx build web",
-      "test:web": "nx test web"
+      "test:web": "nx test web",
+      "dev": "nx run-many -t serve -p api web",
   },
   "private": true,
   "devDependencies": {
