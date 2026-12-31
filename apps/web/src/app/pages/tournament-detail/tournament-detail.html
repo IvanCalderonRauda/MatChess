@@ -35,7 +35,12 @@
     </section>
 
     <section class="panel" aria-labelledby="rounds-heading">
-      <h2 id="rounds-heading">Rondas y pareos</h2>
+      <div class="section-heading">
+        <h2 id="rounds-heading">Rondas y pareos</h2>
+        <a class="players-link" [routerLink]="['/torneos', item.id, 'rondas']">
+          Ver rondas
+        </a>
+      </div>
       @for (round of item.rounds; track round.number) {
         <div class="round">
           <h3>Ronda {{ round.number }} · {{ roundStatusLabels[round.status] }}</h3>

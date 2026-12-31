@@ -1,0 +1,73 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/torneos', tournamentId(), 'rondas']">
+    ← Volver a rondas
+  </a>
+
+  @if (round(); as item) {
+    <header class="page-header">
+      <p class="eyebrow">Ronda {{ item.number }}</p>
+      <h1>{{ tournamentName() }}</h1>
+      <p class="muted">
+        <span
+          class="badge"
+          [class.badge-finished]="item.status === RoundStatus.FINISHED"
+          [class.badge-draft]="item.status === RoundStatus.DRAFT"
+        >
+          {{ roundStatusLabels[item.status] }}
+        </span>
+        · {{ item.pairings.length }}
+        {{ item.pairings.length === 1 ? 'mesa' : 'mesas' }}
+      </p>
+    </header>
+
+    @if (item.pairings.length > 0) {
+      <div class="boards">
+        @for (pairing of item.pairings; track pairing.board) {
+          <div class="board card">
+            <div class="board-heading">
+              <span class="board-number">Mesa {{ pairing.board }}</span>
+              @if (isBye(pairing)) {
+                <span class="badge badge-bye">Bye</span>
+              }
+            </div>
+
+            <div class="players">
+              <span class="player player-white">
+                {{ pairing.whitePlayer?.name ?? 'Descanso' }}
+              </span>
+              <span class="versus">vs</span>
+              <span class="player player-black">
+                {{ pairing.blackPlayer?.name ?? 'Descanso' }}
+              </span>
+            </div>
+
+            @if (isBye(pairing)) {
+              <p class="bye-note">
+                Esta mesa es un descanso y puntúa automáticamente.
+              </p>
+            } @else {
+              <label class="result-field">
+                <span>Resultado</span>
+                <select
+                  [value]="pairing.result"
+                  (change)="onResultChange(pairing, $event)"
+                >
+                  @for (option of resultOptions; track option) {
+                    <option [value]="option">{{ resultLabels[option] }}</option>
+                  }
+                </select>
+              </label>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="empty card">
+        Esta ronda aún no tiene pareos publicados.
+      </p>
+    }
+  } @else {
+    <h1>Ronda</h1>
+    <p class="empty card">No se encontró la ronda solicitada.</p>
+  }
+</section>
