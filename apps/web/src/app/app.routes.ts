@@ -30,6 +30,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // Ruta hija del torneo: el módulo de rondas lee el :id desde su ruta padre.
+        path: 'torneos/:id/rondas',
+        loadChildren: () =>
+          import('./features/rounds/rounds.routes').then(
+            (module) => module.ROUNDS_ROUTES,
+          ),
+      },
+      {
         path: 'torneos/:id',
         loadComponent: () =>
           import('./pages/tournament-detail/tournament-detail').then(

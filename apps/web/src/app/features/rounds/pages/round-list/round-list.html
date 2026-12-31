@@ -1,0 +1,48 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/torneos', tournamentId()]">
+    ← Volver al torneo
+  </a>
+
+  @if (tournament(); as item) {
+    <header class="page-header">
+      <p class="eyebrow">Torneo</p>
+      <h1>Rondas</h1>
+      <p class="muted">
+        {{ item.tournamentName }} · {{ item.totalRounds }} rondas programadas
+      </p>
+    </header>
+
+    @if (item.rounds.length > 0) {
+      <div class="round-list">
+        @for (round of item.rounds; track round.number) {
+          <a
+            class="round-card"
+            [routerLink]="['/torneos', tournamentId(), 'rondas', round.number]"
+          >
+            <div class="round-info">
+              <h2>Ronda {{ round.number }}</h2>
+              <p>
+                {{ round.pairings.length }}
+                {{ round.pairings.length === 1 ? 'mesa' : 'mesas' }}
+              </p>
+            </div>
+            <span
+              class="badge"
+              [class.badge-finished]="round.status === RoundStatus.FINISHED"
+              [class.badge-draft]="round.status === RoundStatus.DRAFT"
+            >
+              {{ statusLabels[round.status] }}
+            </span>
+          </a>
+        }
+      </div>
+    } @else {
+      <p class="empty card">
+        Este torneo aún no tiene rondas configuradas.
+      </p>
+    }
+  } @else {
+    <h1>Rondas</h1>
+    <p class="empty card">No se encontró el torneo solicitado.</p>
+  }
+</section>

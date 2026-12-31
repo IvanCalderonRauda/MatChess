@@ -35,6 +35,21 @@
   background: #047857;
 }
 
+.section-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.section-heading h2 {
+  margin-bottom: 0;
+}
+
+.section-heading .players-link {
+  margin-top: 0;
+}
+
 .eyebrow {
   color: #059669;
   font-size: 0.75rem;
