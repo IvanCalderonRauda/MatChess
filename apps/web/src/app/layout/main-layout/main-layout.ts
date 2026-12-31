@@ -7,23 +7,7 @@ import { Header } from '../header/header';
   imports: [Footer, Header, RouterOutlet],
   selector: 'app-main-layout',
   standalone: true,
-  template: `
-    <app-header />
-    <main>
-      <router-outlet />
-    </main>
-    <app-footer />
-  `,
-  styles: `
-    :host {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    main {
-      flex: 1;
-    }
-  `,
+  templateUrl: './main-layout.html',
+  styleUrl: './main-layout.css',
 })
 export class MainLayout {}

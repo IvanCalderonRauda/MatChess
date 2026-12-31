@@ -1,0 +1,99 @@
+<header class="site-header">
+  <div class="header-content">
+    <a class="brand" routerLink="/" aria-label="MatChess, inicio">
+      <svg
+        aria-hidden="true"
+        class="brand-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 2v3" />
+        <path d="M10.5 3.5h3" />
+        <path d="M5 18h14" />
+        <path d="M6 21h12" />
+        <path d="M7 18l-2-9 4.5 3L12 7l2.5 5L19 9l-2 9H7z" />
+      </svg>
+      <span>MatChess</span>
+    </a>
+
+    <nav aria-label="Navegación principal">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        Inicio
+      </a>
+      <a
+        routerLink="/"
+        fragment="torneos"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'exact'
+        }"
+      >
+        Explorar torneos
+      </a>
+      <a routerLink="/torneos" routerLinkActive="active">Torneos</a>
+      <a routerLink="/perfil" routerLinkActive="active">Perfil</a>
+      @if (currentUser(); as user) {
+        @if (safePicture(); as picture) {
+          <img
+            class="user-avatar"
+            [src]="picture"
+            [attr.alt]="'Foto de perfil de ' + user.name"
+          />
+        }
+        <span class="user-name">{{ user.name }}</span>
+        <a routerLink="/admin" routerLinkActive="active">Administración</a>
+        <button class="logout" type="button" (click)="logout()">
+          Cerrar sesión
+        </button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Iniciar sesión</a>
+      }
+      <a
+        routerLink="/"
+        fragment="caracteristicas"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'exact'
+        }"
+      >
+        Cómo funciona
+      </a>
+      <a
+        routerLink="/"
+        fragment="arbitros"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'exact'
+        }"
+      >
+        Árbitros
+      </a>
+    </nav>
+    <button
+      class="theme-toggle"
+      type="button"
+      aria-label="Alternar tema claro u oscuro"
+      (click)="toggleTheme()"
+    >
+      Cambiar tema
+    </button>
+  </div>
+</header>

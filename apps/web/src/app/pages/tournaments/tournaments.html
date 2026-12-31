@@ -1,0 +1,36 @@
+<section class="page">
+  <header class="page-heading">
+    <p class="eyebrow">MatChess</p>
+    <h1>Torneos</h1>
+    <p>Explora los torneos y consulta sus detalles.</p>
+  </header>
+
+  <div class="tournament-grid">
+    @for (tournament of tournaments(); track tournament.id) {
+      <article class="tournament-card">
+        <div class="card-heading">
+          <span class="status">{{ statusLabels[tournament.status] }}</span>
+          <span class="system">{{ systemLabels[tournament.system] }}</span>
+        </div>
+        <h2>{{ tournament.name }}</h2>
+        <dl>
+          <div>
+            <dt>Fecha</dt>
+            <dd>{{ formatDate(tournament.date) }}</dd>
+          </div>
+          <div>
+            <dt>Sede</dt>
+            <dd>{{ tournament.venue }}</dd>
+          </div>
+          <div>
+            <dt>Jugadores</dt>
+            <dd>{{ tournament.players.length }}</dd>
+          </div>
+        </dl>
+        <a [routerLink]="['/torneos', tournament.id]">Ver detalle</a>
+      </article>
+    } @empty {
+      <p>No hay torneos disponibles.</p>
+    }
+  </div>
+</section>

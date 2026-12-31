@@ -1,0 +1,62 @@
+<section class="auth-card">
+  <a class="brand" routerLink="/">MatChess</a>
+  <h1>Crear cuenta</h1>
+  <p class="intro">Regístrate para organizar y seguir torneos.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field">
+      <label for="register-name">Nombre completo</label>
+      <input
+        id="register-name"
+        type="text"
+        autocomplete="name"
+        formControlName="fullName"
+      />
+      @if (form.controls.fullName.touched && form.controls.fullName.hasError('required')) {
+        <small class="error">El nombre es obligatorio.</small>
+      } @else if (form.controls.fullName.touched && form.controls.fullName.hasError('minlength')) {
+        <small class="error">Ingresa al menos 2 caracteres.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="register-email">Correo electrónico</label>
+      <input
+        id="register-email"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+      />
+      @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+        <small class="error">El correo es obligatorio.</small>
+      } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+        <small class="error">Ingresa un correo válido.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="register-password">Contraseña</label>
+      <input
+        id="register-password"
+        type="password"
+        autocomplete="new-password"
+        formControlName="password"
+      />
+      @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+        <small class="error">La contraseña es obligatoria.</small>
+      } @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+        <small class="error">Debe tener al menos 8 caracteres.</small>
+      }
+    </div>
+
+    <button type="submit">Crear cuenta</button>
+  </form>
+
+  @if (submitted) {
+    <p class="notice">Registro de demostración; aún no está conectado.</p>
+  }
+
+  <p class="switch-link">
+    ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+  </p>
+</section>

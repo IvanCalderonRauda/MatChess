@@ -13,27 +13,8 @@ import { GoogleAuthService } from '../../services/google-auth.service';
 @Component({
   selector: 'app-google-sign-in-button',
   standalone: true,
-  template: `
-    <div #buttonContainer class="google-button"></div>
-    @if (errorMessage()) {
-      <small class="error">{{ errorMessage() }}</small>
-    }
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-
-    .google-button {
-      display: flex;
-      justify-content: center;
-      min-height: 2.5rem;
-    }
-
-    .error {
-      color: #b91c1c;
-    }
-  `,
+  templateUrl: './google-sign-in-button.html',
+  styleUrl: './google-sign-in-button.css',
 })
 export class GoogleSignInButton implements OnInit {
   /** Emite el idToken devuelto por Google al elegir una cuenta. */

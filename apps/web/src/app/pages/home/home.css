@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  margin: 0;
+}
+.home-frame {
+  display: block;
+  width: 100%;
+  min-height: calc(100vh - 8rem);
+  border: 0;
+}
